@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.ov{color:var(--foreground);font-size:13px;padding:2px 0}
+.ov *{box-sizing:border-box}
+.box{border:1px solid var(--card-border);border-radius:10px;overflow:hidden}
+.hd{background:var(--card);padding:8px 16px;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em}
+.mt{font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{padding:14px 16px}
+.ctx{font-size:12px;color:var(--muted-foreground);margin:0 0 12px}
+.fn{display:flex}
+.col{position:relative;flex:1;min-width:0}
+.col+.col{border-left:1px solid var(--card-border)}
+.ch{padding:0 12px}
+.col:first-child .ch{padding-left:0}
+.st{display:flex;align-items:center;gap:6px;min-width:0;height:16px}
+.sn{flex:1;min-width:0;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted-foreground);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex-shrink:0;line-height:14px;font-size:11px;font-weight:600;color:var(--error);background:color-mix(in srgb,var(--error) 14%,transparent);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.sv{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.fb{position:relative;height:120px;margin-top:10px;cursor:help}
+.fb div{position:absolute;bottom:0}
+.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--card-border)}
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tl{font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+.tn{font-size:13px;font-weight:600;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts{font-size:12px;color:var(--muted-foreground);margin:0}
+.tg{font-size:12px;color:var(--muted-foreground);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;display:block;margin:12px auto 0;padding:4px 8px;font-family:inherit}
+.tbls{display:none}
+.open .tbls{display:block}.open .tops{display:none}
+table{width:100%;border-collapse:collapse;margin-bottom:14px;table-layout:fixed}
+col.c-b{width:64px}col.c-n{width:84px}
+th{text-align:left;vertical-align:bottom;font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;padding:0 8px 7px 0;border-bottom:1px solid var(--card-border)}
+th:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--card-border);font-size:13px}
+tr:last-child td{border-bottom:0}
+td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar span{display:block;height:6px;background:color-mix(in srgb,var(--foreground) 8%,transparent);border-radius:2px}.bar i{display:block;height:6px;background:var(--muted-foreground);border-radius:2px}
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: replace only this block (see SKILL.md "Rendering the board") =====
+const DATA = {
+  domain: "www.example.com", range: "Last 30 days vs prior 30",
+  context: "182,410 sessions · 1.9% conversion rate · Median order $64",   // drop any unpopulated part
+  // Product-scoped funnel, exactly these 3 steps (sessions that viewed any product first).
+  funnel: [
+    { name: "Viewed product", sessions: 98210 },
+    { name: "Added to cart", sessions: 11840 },
+    { name: "Completed order", sessions: 3466 }
+  ],
+  dropStep: 1, dropPct: 88,   // step after the largest drop, and that drop in %; null hides the pill
+  // Top 5 by sessions each. Rates are display strings. Empty list = section left out;
+  // types: [] when all types are within 20% CVR of each other.
+  products: [
+    { name: "Classic Knit Polo", sessions: 8120, atc: "14.2%", cvr: "3.1%" }
+  ],
+  collections: [
+    { name: "New Arrivals", sessions: 12400, cvr: "2.4%", rps: "$1.52" }
+  ],
+  types: [
+    { name: "Polos", sessions: 15300, cvr: "2.8%", rps: "$1.71" }
+  ]
+};
+// ===== end DATA =====
+</script>
+<div class="ov"><div class="box">
+<div class="hd"><span class="lb">Overview</span><span class="mt" id="mt"></span></div>
+<div class="bd">
+<p class="ctx" id="ctx"></p>
+<div class="fn" id="fn"></div>
+<div class="sec" id="tp"></div>
+</div></div></div>
+<script>
+(function () {
+const $ = i => document.getElementById(i), D = DATA;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Number(n || 0).toLocaleString();
+$('mt').textContent = D.domain + ' · ' + D.range;
+$('ctx').textContent = D.context || '';
+const F = D.funnel || [], base = F.length ? F[0].sessions : 0, H = 120;
+const fr = s => base ? Math.sqrt(Math.max(0, s) / base) : 0;
+const T = F.map(s => Math.round((1 - fr(s.sessions)) * 100));
+$('fn').innerHTML = F.map((s, i) => {
+  const pct = i === 0 ? num(s.sessions) : (base ? (s.sessions / base * 100).toFixed(s.sessions / base < 0.1 ? 2 : 1) + '%' : '—');
+  const tip = i === 0 ? num(s.sessions) + ' sessions · base of product funnel' : num(s.sessions) + ' sessions · ' + pct + ' of step 1 · ' + num(F[i - 1].sessions - s.sessions) + ' lost from previous step';
+  const pill = D.dropStep === i && D.dropPct != null ? '<span class="pill">↓' + esc(D.dropPct) + '%</span>' : '';
+  const con = i < F.length - 1 ? '<div style="right:0;width:50%;height:' + H + 'px;background:color-mix(in srgb,var(--foreground) 7%,transparent);clip-path:polygon(0% ' + T[i] + '%,100% ' + T[i + 1] + '%,100% 100%,0% 100%)"></div>' : '';
+  return '<div class="col"><div class="ch"><div class="st"><div class="sn" title="' + esc(s.name) + '">' + esc(s.name) + '</div>' + pill + '</div><div class="sv">' + pct + '</div></div>' +
+    '<div class="fb" title="' + esc(tip) + '"><div style="left:0;width:50%;height:' + H + 'px;background:color-mix(in srgb,var(--foreground) 7%,transparent);border-radius:4px 4px 0 0"></div>' +
+    '<div style="left:0;width:50%;height:' + Math.max(2, Math.round(fr(s.sessions) * H)) + 'px;background:var(--foreground);border-radius:4px 4px 0 0"></div>' + con + '</div></div>';
+}).join('');
+const S = [
+  { key: 'products', label: 'Top product', title: 'Top products by sessions', cols: [['Sessions', r => num(r.sessions)], ['Add to cart', r => esc(r.atc)], ['Conv. rate', r => esc(r.cvr)]], sub: r => num(r.sessions) + ' sessions · ' + esc(r.cvr) + ' CVR' },
+  { key: 'collections', label: 'Top collection', title: 'Top collections by sessions', cols: [['Sessions', r => num(r.sessions)], ['Conv. rate', r => esc(r.cvr)], ['Rev / session', r => esc(r.rps)]], sub: r => num(r.sessions) + ' sessions · ' + esc(r.cvr) + ' CVR' },
+  { key: 'types', label: 'Top product type', title: 'Top product types by sessions', cols: [['Sessions', r => num(r.sessions)], ['Conv. rate', r => esc(r.cvr)], ['Rev / session', r => esc(r.rps)]], sub: r => num(r.sessions) + ' sessions · ' + esc(r.cvr) + ' CVR' }
+].filter(x => (D[x.key] || []).length);
+if (!S.length) { $('tp').style.display = 'none'; return; }
+const tops = '<div class="tops" style="grid-template-columns:repeat(' + S.length + ',minmax(0,1fr))">' + S.map(x => { const r = D[x.key][0];
+  return '<div><p class="tl">' + x.label + '</p><p class="tn" title="' + esc(r.name) + '">' + esc(r.name) + '</p><p class="ts">' + x.sub(r) + '</p></div>'; }).join('') + '</div>';
+const tbls = '<div class="tbls">' + S.map(x => { const rows = D[x.key].slice(0, 5), m = Math.max(...rows.map(r => r.sessions)) || 1;
+  x.cols = x.cols.filter(c => c[0] !== 'Rev / session' || rows.some(r => r.rps != null && r.rps !== ''));
+  return '<table><colgroup><col><col class="c-b">' + x.cols.map(() => '<col class="c-n">').join('') + '</colgroup><thead><tr><th>' + x.title + '</th><th></th>' + x.cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="nm" title="' + esc(r.name) + '">' + esc(r.name) + '</td><td class="bar"><span><i style="width:' + (r.sessions / m * 100).toFixed(1) + '%"></i></span></td>' + x.cols.map(c => '<td class="n">' + c[1](r) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'; }).join('') + '</div>';
+$('tp').innerHTML = tops + tbls + '<button class="tg" id="tg" type="button">Show more</button>';
+$('tg').addEventListener('click', () => { const o = $('tp').classList.toggle('open'); $('tg').textContent = o ? 'Show less' : 'Show more'; });
+})();
+</script>
+</body>
+</html>

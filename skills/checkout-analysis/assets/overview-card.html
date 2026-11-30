@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.ov{color:var(--foreground);font-size:13px;padding:2px 0}
+.ov *{box-sizing:border-box}
+.box{border:1px solid var(--card-border);border-radius:10px;overflow:hidden}
+.hd{background:var(--card);padding:8px 16px;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em}
+.mt{font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{padding:14px 16px}
+.ctx{font-size:12px;color:var(--muted-foreground);margin:0 0 12px}
+.fn{display:flex}
+.col{position:relative;flex:1;min-width:0}
+.col+.col{border-left:1px solid var(--card-border)}
+.ch{padding:0 12px}
+.col:first-child .ch{padding-left:0}
+.st{display:flex;align-items:center;gap:6px;min-width:0;height:16px}
+.sn{flex:1;min-width:0;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted-foreground);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex-shrink:0;line-height:14px;font-size:11px;font-weight:600;color:var(--error);background:color-mix(in srgb,var(--error) 14%,transparent);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.sv{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.fb{position:relative;height:130px;margin-top:10px;cursor:help}
+.fb div{position:absolute;bottom:0}
+.sl{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--card-border);font-size:12px;color:var(--muted-foreground)}
+.sl+.sl{border-top:0;margin-top:4px;padding-top:0}
+.sl b{color:var(--foreground);font-weight:600}
+.up{color:var(--success)}.down{color:var(--error)}
+.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--card-border)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;padding:0 0 7px;border-bottom:1px solid var(--card-border)}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td{padding:7px 0;border-bottom:1px solid var(--card-border);font-size:13px}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:500}
+.pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.pt{font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.br{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
+.br span:first-child{width:92px;flex-shrink:0;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{flex:1;height:12px;background:color-mix(in srgb,var(--foreground) 8%,transparent);border-radius:3px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--muted-foreground)}
+.br span:last-child{width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.cap{font-size:11px;color:var(--muted-foreground);margin:8px 0 0}
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: replace only this block (see SKILL.md "Rendering the board") =====
+const DATA = {
+  domain: "www.example.com", range: "Last 30 days vs prior 30",
+  context: "2,778,952 sessions · 1.63% added to cart",
+  // Instrumented checkout steps only (Principle 2), in order. Step 1 is the base.
+  funnel: [
+    { name: "Added to cart", sessions: 45332 },
+    { name: "Started checkout", sessions: 6364 },
+    { name: "Completed order", sessions: 1241 }
+  ],
+  dropStep: 1,            // index of the step after the largest reliable drop, or null
+  dropPct: 86,            // that drop, in % (shown as ↓86%)
+  // Stat lines: only populated metrics. dir: "up" | "down" | "" colours the change.
+  health: [
+    { label: "Checkout completion", value: "19.5%", change: "▲ 2.14 pp vs prior", dir: "up" },
+    { label: "Mobile / Desktop", value: "0.017% / 0.062%" },
+    { label: "Checkout errors", value: "0" }
+  ],
+  profile: [ ],           // e.g. { label: "Median order", value: "€84" }; [] hides the line
+  // Top sources of abandonment (Q1b), sessions desc, max 5. value "" hides the column.
+  abandonment: [
+    { bucket: "Left checkout to keep browsing", sessions: 3436, value: "" },
+    { bucket: "Left checkout without any action", sessions: 1548, value: "" },
+    { bucket: "Experienced technical issues", sessions: 139, value: "" }
+  ],
+  payment: [ ],           // { name: "Bancontact", count: 812 }, completed orders only
+  delivery: [ ]           // { name: "Home delivery", count: 640 }
+};
+// ===== end DATA =====
+</script>
+<div class="ov"><div class="box">
+<div class="hd"><span class="lb">Overview</span><span class="mt" id="mt"></span></div>
+<div class="bd">
+<p class="ctx" id="ctx"></p>
+<div class="fn" id="fn"></div>
+<div class="sl" id="s1"></div>
+<div class="sl" id="s2"></div>
+<div class="sec" id="ab"></div>
+<div class="sec" id="pd"></div>
+</div></div></div>
+<script>
+(function () {
+const $ = i => document.getElementById(i), D = DATA;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Number(n || 0).toLocaleString();
+$('mt').textContent = D.domain + ' · ' + D.range;
+$('ctx').textContent = D.context || '';
+const F = D.funnel || [], base = F.length ? F[0].sessions : 0, H = 130;
+const fr = s => base ? Math.sqrt(Math.max(0, s) / base) : 0;
+const T = F.map(s => Math.round((1 - fr(s.sessions)) * 100));
+$('fn').innerHTML = F.map((s, i) => {
+  const pct = i === 0 ? num(s.sessions) : (base ? (s.sessions / base * 100).toFixed(s.sessions / base < 0.1 ? 2 : 1) + '%' : '—');
+  const lost = i > 0 ? F[i - 1].sessions - s.sessions : 0;
+  const tip = i === 0 ? num(s.sessions) + ' sessions · base of checkout funnel' : num(s.sessions) + ' sessions · ' + pct + ' of cart · ' + num(lost) + ' lost from previous step';
+  const pill = D.dropStep === i && D.dropPct != null ? '<span class="pill">↓' + esc(D.dropPct) + '%</span>' : '';
+  const con = i < F.length - 1 ? '<div style="right:0;width:50%;height:' + H + 'px;background:color-mix(in srgb,var(--foreground) 7%,transparent);clip-path:polygon(0% ' + T[i] + '%,100% ' + T[i + 1] + '%,100% 100%,0% 100%)"></div>' : '';
+  return '<div class="col"><div class="ch"><div class="st"><div class="sn" title="' + esc(s.name) + '">' + esc(s.name) + '</div>' + pill + '</div><div class="sv">' + pct + '</div></div>' +
+    '<div class="fb" title="' + esc(tip) + '"><div style="left:0;width:50%;height:' + H + 'px;background:color-mix(in srgb,var(--foreground) 7%,transparent);border-radius:4px 4px 0 0"></div>' +
+    '<div style="left:0;width:50%;height:' + Math.max(2, Math.round(fr(s.sessions) * H)) + 'px;background:var(--foreground);border-radius:4px 4px 0 0"></div>' + con + '</div></div>';
+}).join('');
+const line = (el, items) => { if (!items || !items.length) { $(el).style.display = 'none'; return; }
+  $(el).innerHTML = items.map(x => '<span>' + esc(x.label) + ' <b>' + esc(x.value) + '</b>' + (x.change ? ' <span class="' + (x.dir === 'up' ? 'up' : x.dir === 'down' ? 'down' : '') + '">' + esc(x.change) + '</span>' : '') + '</span>').join(''); };
+line('s1', D.health); line('s2', D.profile);
+const A = (D.abandonment || []).filter(r => r.sessions > 0).slice(0, 5);
+if (!A.length) $('ab').style.display = 'none'; else {
+  const v = A.some(r => r.value);
+  $('ab').innerHTML = '<table><thead><tr><th>Top source of abandonment</th><th class="n">Abandoned sessions</th>' + (v ? '<th class="n">Cart value</th>' : '') + '</tr></thead><tbody>' +
+    A.map(r => '<tr><td class="k">' + esc(r.bucket) + '</td><td class="n">' + num(r.sessions) + '</td>' + (v ? '<td class="n">' + esc(r.value) + '</td>' : '') + '</tr>').join('') + '</tbody></table>';
+}
+const bars = (title, rows) => { if (!rows || !rows.length) return ''; const m = Math.max(...rows.map(r => r.count)) || 1;
+  return '<div><p class="pt">' + title + '</p>' + rows.map(r => '<div class="br"><span title="' + esc(r.name) + '">' + esc(r.name) + '</span><div class="tr"><i style="width:' + (r.count / m * 100).toFixed(1) + '%"></i></div><span>' + num(r.count) + '</span></div>').join('') + '</div>'; };
+const P = bars('Payment methods', D.payment) + bars('Delivery methods', D.delivery);
+if (!P) $('pd').style.display = 'none'; else $('pd').innerHTML = '<div class="pd">' + P + '</div><p class="cap">Payment &amp; delivery: completed orders only · shown when populated</p>';
+})();
+</script>
+</body>
+</html>

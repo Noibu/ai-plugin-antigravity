@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.ov{color:var(--foreground);font-size:13px;padding:2px 0}
+.ov *{box-sizing:border-box}
+.box{border:1px solid var(--card-border);border-radius:10px;overflow:hidden}
+.hd{background:var(--card);padding:8px 16px;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em}
+.mt{font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{padding:14px 16px}
+.ctx{font-size:12px;color:var(--muted-foreground);margin:0 0 12px}
+.tl{font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.blk{border:1px solid var(--card-border);border-radius:8px;padding:10px 12px;min-width:0}
+.bl{font-size:12px;color:var(--muted-foreground);margin:0 0 4px}
+.bv{font-size:20px;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+.bs{font-size:12px;color:var(--muted-foreground);margin:2px 0 0}
+.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--card-border)}
+.tn{font-size:13px;font-weight:600;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts{font-size:12px;color:var(--muted-foreground);margin:0}
+.tg{font-size:12px;color:var(--muted-foreground);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;display:block;margin:12px auto 0;padding:4px 8px;font-family:inherit}
+.tbls{display:none}
+.open .tbls{display:block}.open .tops{display:none}
+.ban{margin-top:12px;font-size:12px;padding:8px 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--warning) 45%,transparent);background:color-mix(in srgb,var(--warning) 10%,transparent)}
+table{width:100%;border-collapse:collapse;margin-bottom:14px;table-layout:fixed}
+col.c-b{width:64px}col.c-n{width:84px}
+th{text-align:left;vertical-align:bottom;font-size:11px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;padding:0 8px 7px 0;border-bottom:1px solid var(--card-border)}
+th:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--card-border);font-size:13px}
+tr:last-child td{border-bottom:0}
+td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar span{display:block;height:6px;background:color-mix(in srgb,var(--foreground) 8%,transparent);border-radius:2px}.bar i{display:block;height:6px;background:var(--muted-foreground);border-radius:2px}
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: replace only this block (see SKILL.md "Rendering the board") =====
+const DATA = {
+  domain: "www.example.com", range: "Last 30 days vs prior 30",
+  context: "182,410 sessions · 1.9% conversion rate",
+  // Site wide, Mobile, Desktop in that order. cvr is a display string.
+  conversion: [
+    { label: "Site wide", cvr: "1.9%", sessions: 182410 },
+    { label: "Mobile", cvr: "1.2%", sessions: 128300 },
+    { label: "Desktop", cvr: "3.4%", sessions: 51200 }
+  ],
+  // Up to 5 rows each, sorted as named. name = humanized label shown; raw = original value (tooltip).
+  // flag (countries only): emoji flag. Leave a list empty to drop it.
+  countries: [ { name: "Canada", flag: "🇨🇦", sessions: 92100, cvr: "2.1%", rps: "$1.40" } ],
+  bestChannels: [ { name: "Email", raw: "klaviyo / email", sessions: 8200, cvr: "4.8%", rps: "$3.10" } ],     // by CVR, min 1% of sessions, no (none)/(none)
+  topChannels: [ { name: "Google Organic", raw: "google / organic", sessions: 61000, cvr: "1.7%", rps: "$1.12" } ], // by sessions; include (none)/(none) as { name: "Direct / Unknown", raw: "(none) / (none)", direct: true, ... }, which the collapsed block skips
+  // Share of sessions with no source/medium, in %. Banner shows when >= 5; null hides it.
+  untrackedPct: null
+};
+// ===== end DATA =====
+</script>
+<div class="ov"><div class="box">
+<div class="hd"><span class="lb">Overview</span><span class="mt" id="mt"></span></div>
+<div class="bd">
+<p class="ctx" id="ctx"></p>
+<p class="tl">Conversion rate</p>
+<div class="grid" id="cv"></div>
+<div class="sec" id="tp"></div>
+<div id="bn"></div>
+</div></div></div>
+<script>
+(function () {
+const $ = i => document.getElementById(i), D = DATA;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => Number(n || 0).toLocaleString();
+$('mt').textContent = D.domain + ' · ' + D.range;
+$('ctx').textContent = D.context || '';
+$('cv').innerHTML = (D.conversion || []).map(c => '<div class="blk"><p class="bl">' + esc(c.label) + '</p><p class="bv">' + esc(c.cvr) + '</p><p class="bs">' + num(c.sessions) + ' sessions</p></div>').join('');
+if (D.untrackedPct != null && D.untrackedPct >= 5) $('bn').innerHTML = '<div class="ban">' + esc(Math.round(D.untrackedPct)) + '% of sessions have no traffic source recorded, so channel results leave them out.</div>';
+const S = [
+  { key: 'countries', label: 'Top country', title: 'Countries by sessions', sub: r => num(r.sessions) + ' sessions · ' + esc(r.cvr) + ' CVR' },
+  { key: 'bestChannels', label: 'Best converting channel', title: 'Best converting channels', sub: r => esc(r.cvr) + ' CVR · ' + num(r.sessions) + ' sessions' },
+  { key: 'topChannels', label: 'Most visited channel', title: 'Most visited channels', sub: r => num(r.sessions) + ' sessions · ' + esc(r.cvr) + ' CVR' }
+].filter(x => (D[x.key] || []).length);
+if (!S.length) { $('tp').style.display = 'none'; return; }
+const nm = r => (r.flag ? r.flag + ' ' : '') + esc(r.name);
+const tops = '<div class="tops grid" style="grid-template-columns:repeat(' + S.length + ',minmax(0,1fr))">' + S.map(x => { const r = D[x.key].find(r => !r.direct) || D[x.key][0];
+  return '<div style="min-width:0"><p class="tl">' + x.label + '</p><p class="tn" title="' + esc(r.raw || r.name) + '">' + nm(r) + '</p><p class="ts">' + x.sub(r) + '</p></div>'; }).join('') + '</div>';
+const tbls = '<div class="tbls">' + S.map(x => { const rows = D[x.key].slice(0, 5), m = Math.max(...rows.map(r => r.sessions)) || 1;
+  const rp = rows.some(r => r.rps != null && r.rps !== '');
+  return '<table><colgroup><col><col class="c-b"><col class="c-n"><col class="c-n">' + (rp ? '<col class="c-n">' : '') + '</colgroup><thead><tr><th>' + x.title + '</th><th></th><th>Sessions</th><th>Conv. rate</th>' + (rp ? '<th>Rev / session</th>' : '') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr><td class="nm" title="' + esc(r.raw || r.name) + '">' + nm(r) + '</td><td class="bar"><span><i style="width:' + (r.sessions / m * 100).toFixed(1) + '%"></i></span></td><td class="n">' + num(r.sessions) + '</td><td class="n">' + esc(r.cvr) + '</td>' + (rp ? '<td class="n">' + esc(r.rps || '—') + '</td>' : '') + '</tr>').join('') + '</tbody></table>'; }).join('') + '</div>';
+$('tp').innerHTML = tops + tbls + '<button class="tg" id="tg" type="button">Show more</button>';
+$('tg').addEventListener('click', () => { const o = $('tp').classList.toggle('open'); $('tg').textContent = o ? 'Show less' : 'Show more'; });
+})();
+</script>
+</body>
+</html>

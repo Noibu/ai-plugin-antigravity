@@ -1,0 +1,34 @@
+{
+  "noibu-report-before-question": {
+    "PreToolUse": [
+      {
+        "matcher": ".*question.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ./hooks/report-before-question.sh",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "noibu-quiet-while-working": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/quiet-while-working.sh",
+        "timeout": 5
+      }
+    ]
+  },
+  "noibu-keep-cards-visible": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/keep-cards-visible.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}

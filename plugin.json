@@ -1,0 +1,15 @@
+{
+  "name": "noibu",
+  "displayName": "Noibu",
+  "version": "1.0.0-beta.1",
+  "description": "Ask about your store's conversion, checkout friction, errors, Core Web Vitals, accessibility and A/B test ideas using Noibu data.",
+  "logo": "assets/noibu-logo-square.svg",
+  "suggestedPrompts": [
+    "How is my store doing in the last 24 hours?",
+    "What's broken on my site and what should I fix first?",
+    "Where are shoppers dropping off in checkout?"
+  ],
+  "author": { "name": "Noibu", "url": "https://www.noibu.com" },
+  "homepage": "https://www.noibu.com",
+  "repository": "https://github.com/gl8-noibu/ai-plugin-antigravity"
+}

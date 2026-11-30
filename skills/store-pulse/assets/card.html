@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.sp { padding: 8px 0; color: var(--foreground); }
+.sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+padding-bottom: 8px; border-bottom: 1px solid var(--card-border); }
+.sp-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); }
+.sp-meta { font-size: 12px; color: var(--muted-foreground); }
+.sp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+.sp-kpi { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 12px; cursor: help; }
+.sp-kpi-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; color: var(--muted-foreground); }
+.sp-kpi-value { font-size: 20px; line-height: 28px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sp-d { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.sp-d.up { color: var(--success); } .sp-d.down { color: var(--warning); } .sp-d.flat { color: var(--muted-foreground); }
+.sp-note { font-size: 12px; color: var(--muted-foreground); margin-top: 6px; }
+.spf-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); overflow: hidden; }
+.spf-fi { display: grid; grid-template-rows: auto 150px; gap: 14px 0; position: relative;
+--f-drop-bg: color-mix(in srgb, var(--foreground) 8%, transparent);
+--f-bar: var(--foreground);
+--f-con: linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 16%, transparent), color-mix(in srgb, var(--foreground) 3%, transparent));
+--f-zz: var(--background);
+--f-vline: var(--card-border); }
+.spf-fh, .spf-fb { display: flex; }
+.spf-fb { height: 150px; }
+.spf-sh { flex: 1; min-width: 0; padding-right: 16px; position: relative; display: flex; flex-direction: column; gap: 2px; }
+.spf-sl { font-size: 12px; font-weight: 500; line-height: 16px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.02em; }
+.spf-sm { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; }
+.spf-mv { font-size: 14px; font-weight: 600; line-height: 20px; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.spf-sv { flex: 1; position: relative; height: 150px; min-width: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: the only part to replace =====
+const DATA = {
+domain: "www.example.com",
+period: "Last 24h vs prior 24h",
+note: "",
+kpis: [
+{ label: "Sessions",   value: "0",     delta: null, unit: "%",  tip: "Total sessions in the window." },
+{ label: "Engagement", value: "0%",    delta: null, unit: "pp", tip: "Share of sessions that scrolled or clicked (not bounced)." },
+{ label: "Conversion", value: "0%",    delta: null, unit: "pp", tip: "Share of sessions that completed checkout." },
+{ label: "AOV",        value: "$0.00", delta: null, unit: "%",  tip: "Average order value — total revenue divided by orders." },
+{ label: "RPS",        value: "$0.00", delta: null, unit: "%",  tip: "Revenue per session — total revenue divided by sessions." }
+],
+funnel: [
+{ name: "Enter store",       sessions: 0, delta: null },
+{ name: "View product",      sessions: 0, delta: null },
+{ name: "Add to cart",       sessions: 0, delta: null },
+{ name: "Start checkout",    sessions: 0, delta: null },
+{ name: "Checkout complete", sessions: 0, delta: null }
+]
+};
+// ===== end DATA =====
+</script>
+<div class="sp">
+<h2 class="sr" id="spTitle"></h2>
+<div class="sp-head">
+<span class="sp-label">Store Pulse</span>
+<span class="sp-meta" id="spMeta"></span>
+</div>
+<div class="sp-kpis" id="spKpis"></div>
+<div class="sp-note" id="spNote"></div>
+<div class="spf-wrap"><div id="spFunnel"></div></div>
+</div>
+<script>
+(function () {
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtDelta = (d, unit) => {
+if (d == null || isNaN(d)) return { cls: 'flat', txt: '' };
+const a = Math.abs(d);
+const r = parseFloat(a.toFixed(unit === 'pp' && a < 0.1 ? 2 : 1));
+if (r === 0) return { cls: 'flat', txt: '± 0' + unit };
+return { cls: d > 0 ? 'up' : 'down', txt: (d > 0 ? '↑ ' : '↓ ') + r + unit };
+};
+document.getElementById('spTitle').textContent = 'Store Pulse for ' + DATA.domain + ': ' + DATA.period;
+document.getElementById('spMeta').textContent = DATA.domain + ' · ' + DATA.period;
+document.getElementById('spNote').textContent = DATA.note || '';
+document.getElementById('spKpis').innerHTML = DATA.kpis.map(k => {
+const d = fmtDelta(k.delta, k.unit);
+return `<div class="sp-kpi" title="${esc(k.tip || '')}"><div class="sp-kpi-label">${esc(k.label)}</div>` +
+`<div class="sp-kpi-value">${esc(k.value)}</div><div class="sp-d ${d.cls}">${d.txt || '&nbsp;'}</div></div>`;
+}).join('');
+// A step with sessions: null is one Noibu doesn't track on this store. It keeps its
+// column but draws no bar, and the funnel carries the previous step's height through it.
+const STEPS = DATA.funnel.map((st, i, a) => {
+const untracked = st.sessions == null;
+let g = st.sessions;
+if (untracked) { for (let j = i - 1; j >= 0; j--) if (a[j].sessions != null) { g = a[j].sessions; break; } }
+return Object.assign({}, st, { untracked, sessions: g || 0 });
+});
+const root = document.getElementById('spFunnel');
+if (!STEPS.length || !STEPS[0].sessions) { root.innerHTML = '<div class="sp-note">No traffic in this window.</div>'; return; }
+root.innerHTML = '<div class="spf-fi"><div class="spf-fh" id="spfH"></div><div class="spf-fb" id="spfB"></div></div>';
+const CH = 150, COMP = 3.5;
+const s0 = STEPS[0], s1 = STEPS.slice(1).find(x => !x.untracked);
+const isC = s1 && s1.sessions > 0 && s0.sessions / s1.sessions >= COMP;
+const ref = isC ? s1.sessions : s0.sessions;
+const maxH = isC ? CH - 24 : CH;
+const tpx = i => {
+if (i === 0 && isC) return 0;
+const h = Math.min(STEPS[i].sessions / ref, 1) * maxH;
+const raw = Math.round(CH - h);
+return (isC && i === 1) ? Math.max(raw, 24) : raw;
+};
+const fn = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : (n || 0).toLocaleString();
+const fp = (a, b) => { const r = (a / b * 100).toFixed(1); return (r === '0.0' && a > 0) ? '<0.1%' : r + '%'; };
+const H = document.getElementById('spfH'), B = document.getElementById('spfB');
+const tops = STEPS.map((_, i) => tpx(i));
+STEPS.forEach((s, i) => {
+const hd = document.createElement('div'); hd.className = 'spf-sh';
+const d = s.untracked ? { cls: 'flat', txt: '' } : fmtDelta(s.delta, i === 0 ? '%' : 'pp');
+const met = s.untracked ? '<span title="Noibu has no data for this step on this store">not tracked</span>' : i === 0 ? fn(s.sessions) : fp(s.sessions, s0.sessions);
+hd.innerHTML = `<div class="spf-sl" title="${esc(s.name)}">${esc(s.name)}</div><div class="spf-sm"><span class="spf-mv">${met}</span>` +
+(d.txt ? `<span class="sp-d ${d.cls}">${d.txt}</span>` : '') + `</div>`;
+if (i < STEPS.length - 1) { const vl = document.createElement('div'); vl.style.cssText = 'position:absolute;right:8px;top:0;width:1px;height:1200px;background:var(--f-vline);pointer-events:none'; hd.appendChild(vl); }
+H.appendChild(hd);
+const v = document.createElement('div'); v.className = 'spf-sv';
+const tp = tops[i], pS = i > 0 ? STEPS[i - 1] : null, nTp = i < STEPS.length - 1 ? tops[i + 1] : null, pt = i > 0 ? tops[i - 1] : 0;
+const tip = s.untracked ? 'Not tracked on this store' : pS ? `${fn(s.sessions)} sessions · ${pS.sessions ? ((1 - s.sessions / pS.sessions) * 100).toFixed(1) : '—'}% drop-off from ${(pS.untracked ? STEPS.slice(0, i).reverse().find(x => !x.untracked) : pS).name}` : `${fn(s.sessions)} sessions · top of the funnel`;
+if (pS && !s.untracked) { const da = document.createElement('div'); da.style.cssText = `position:absolute;left:0;right:50%;bottom:0;top:${pt}px;background:var(--f-drop-bg);border-radius:4px 4px 0 0;cursor:help`; da.title = tip; v.appendChild(da); }
+if (nTp !== null) { const conH = CH - tp, p1 = conH ? ((nTp - tp) / conH * 100).toFixed(2) : 0; const con = document.createElement('div'); con.style.cssText = `position:absolute;right:0;top:${tp}px;width:50%;height:${conH}px;clip-path:polygon(0 0%,100% ${p1}%,100% 100%,0 100%);background:var(--f-con);pointer-events:none`; v.appendChild(con); }
+const bar = document.createElement('div');
+bar.style.cssText = s.untracked
+? `position:absolute;left:0;right:50%;bottom:0;top:${tp}px;border:1px dashed var(--f-vline);border-bottom:0;border-radius:4px 4px 0 0;cursor:help`
+: `position:absolute;left:0;right:50%;bottom:0;top:${tp}px;background:var(--f-bar);border-radius:4px 4px 0 0;overflow:hidden;cursor:help`;
+if (s.untracked) bar.title = 'Not tracked on this store';
+bar.title = tip;
+if (i === 0 && isC) bar.insertAdjacentHTML('beforeend', `<svg width="600" height="7" viewBox="-300 0 600 7" style="position:absolute;top:24px;left:0;right:0;margin:auto;display:block" aria-hidden="true"><path d="${Array.from({ length: 151 }, (_, k) => { const x = -300 + k * 4; const y = ((Math.floor(x / 4) % 2) + 2) % 2 === 0 ? 1 : 5; return (k ? 'L' : 'M') + x + ',' + y; }).join('')}" fill="none" stroke-width="2" style="stroke:var(--f-zz)"/></svg>`);
+v.appendChild(bar); B.appendChild(v);
+});
+})();
+</script>
+</body>
+</html>

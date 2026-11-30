@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.tf{display:flex;flex-direction:column;gap:12px;padding:4px 0;color:var(--foreground)}
+.tf-sec{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.tf-card{border:1px solid var(--card-border);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.tf-strip{background:var(--card);padding:7px 16px;border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.tf-strip::-webkit-details-marker{display:none}
+.tf-type{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em}
+.tf-type a{color:var(--link);text-decoration:none}
+.tf-badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.b-active{color:var(--error);background:color-mix(in srgb,var(--error) 15%,transparent)}
+.b-re{color:var(--warning);background:color-mix(in srgb,var(--warning) 15%,transparent)}
+.b-imp{color:var(--success);background:color-mix(in srgb,var(--success) 15%,transparent)}
+.tf-body{padding:10px 16px 11px}
+.tf-title{font-size:15px;font-weight:600;margin:0 0 4px}
+.tf-desc{font-size:13px;color:var(--muted-foreground);line-height:1.55;margin:0 0 6px}
+.tf-stats{font-size:12px;color:var(--muted-foreground);margin:0}
+.tf-empty{border:1px solid var(--card-border);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--muted-foreground)}
+.tf-toggle{font-size:12px;font-weight:600;color:var(--muted-foreground)}
+details>.tf-strip{cursor:pointer;border-bottom:none}
+details[open]>.tf-strip{border-bottom:1px solid var(--card-border)}
+.bm{margin:2px 0 6px}
+.bm-row{display:flex;align-items:center;gap:12px;margin-bottom:3px}
+.bm-val{font-size:20px;font-weight:600;min-width:52px;font-variant-numeric:tabular-nums}
+.bm-track{flex:1;position:relative;height:22px}
+.bm-bands{display:flex;height:100%;border-radius:5px;overflow:hidden}
+.bm-bands div{display:flex;align-items:center;justify-content:center;font-size:11px}
+.bm-g{background:color-mix(in srgb,var(--success) 28%,transparent);color:var(--success)}
+.bm-y{background:color-mix(in srgb,var(--warning) 28%,transparent);color:var(--warning)}
+.bm-r{background:color-mix(in srgb,var(--error) 28%,transparent);color:var(--error)}
+.bm-sep{width:1px;background:var(--background)}
+.bm-mark{position:absolute;top:-3px;width:3px;height:28px;background:var(--foreground);border-radius:2px;transform:translateX(-50%)}
+.bm-lbls{display:flex;padding-left:64px;font-size:11px;color:var(--muted-foreground)}
+.bm-lbls span{transform:translateX(-50%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: replace only this block (see SKILL.md "Findings card") =====
+const DATA = {
+  domain: "www.example.com",
+  period: "Last 7 days",
+  fixable: [
+    { type: "JS error", id: 209, url: "https://console.noibu.com/...", status: "Active", title: "Checkout crashes when shoppers click Place Order", desc: "One or two sentences: what's wrong, where, who's hit hardest.", stats: "99 sessions · last seen Nov 25 · /checkout · Chrome Android" }
+  ],
+  performance: [
+    { metric: "LCP", id: 2, status: "Active", value: 5.8, title: "Homepage loads slowly on mobile and desktop", desc: "Slow on mobile (5.8 s) and desktop (3.9 s); the slowest part is waiting to start the hero image download.", stats: "55,231 mobile · 71,814 desktop page visits · Home" }
+  ],
+  vendor: [
+    { vendor: "Google reCAPTCHA", type: "Timeout", id: 259, url: "https://console.noibu.com/...", status: "Active", title: "reCAPTCHA times out during cart interactions", desc: "What the shopper sees.", stats: "3 sessions · last seen Nov 25 · Product · Firefox/Safari" }
+  ]
+};
+// ===== end DATA =====
+</script>
+<h2 class="sr" id="tfTitle"></h2>
+<div class="tf" id="tf"></div>
+<script>
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const badge=s=>{const k=/re-?emerg/i.test(s)?'b-re':/improv/i.test(s)?'b-imp':'b-active';return `<span class="tf-badge ${k}">${esc(s||'Active')}</span>`;};
+const shortId=id=>id!=null&&String(id).length<=8&&!/-/.test(String(id));
+const num=(id,url)=>!shortId(id)?'':url?`<a href="${esc(url)}" target="_blank" rel="noopener">#${esc(id)}</a>`:`#${esc(id)}`;
+// Claude benchmark bar spec: LCP 25/15/60 over 0–10 s, INP 20/30/50 over 0–1000 ms, CLS 10/15/25 (of 50) over 0–0.5; marker capped at 95%.
+const BM={LCP:{f:[25,15,60],max:10,l:['2.5s','4.0s'],u:'s'},INP:{f:[20,30,50],max:1000,l:['200ms','500ms'],u:'ms'},CLS:{f:[20,30,50],max:.5,l:['0.1','0.25'],u:''}};
+const bench=(m,v)=>{const b=BM[m];if(!b||v==null)return '';const mk=Math.min(v/b.max*100,95);
+ return `<div class="bm"><div class="bm-row"><span class="bm-val">${esc(v)}${b.u}</span><div class="bm-track"><div class="bm-bands"><div class="bm-g" style="flex:${b.f[0]}">✓</div><div class="bm-sep"></div><div class="bm-y" style="flex:${b.f[1]}">!</div><div class="bm-sep"></div><div class="bm-r" style="flex:${b.f[2]}">✕</div></div><div class="bm-mark" style="left:${mk}%"></div></div></div>
+ <div class="bm-lbls"><div style="flex:${b.f[0]}"></div><span>${b.l[0]}</span><div style="flex:${b.f[1]}"></div><span>${b.l[1]}</span><div style="flex:${b.f[2]}"></div></div></div>`;};
+const body=(f,extra)=>`<div class="tf-body"><p class="tf-title">${esc(f.title)}</p>${extra||''}<p class="tf-desc">${esc(f.desc)}</p><p class="tf-stats">${esc(f.stats)}</p></div>`;
+const card=(label,f,extra)=>`<div class="tf-card"><div class="tf-strip"><span class="tf-type">${label}</span>${badge(f.status)}</div>${body(f,extra)}</div>`;
+const vcard=f=>`<details class="tf-card"><summary class="tf-strip"><span class="tf-type">${esc(f.vendor)} — ${esc(f.type)}${num(f.id,f.url)?' · '+num(f.id,f.url):''}</span><span class="tf-toggle">Show details</span></summary>${body(f)}</details>`;
+const sec=(name,html)=>`<div><p class="tf-sec">${name}</p>${html}</div>`;
+document.getElementById('tfTitle').textContent='Tech findings for '+DATA.domain+' — '+DATA.period;
+const fx=DATA.fixable||[],pf=DATA.performance||[],vd=DATA.vendor||[];
+document.getElementById('tf').innerHTML=
+ sec('Issues you can fix',fx.length?fx.map(f=>card(`${esc(f.type)}${num(f.id,f.url)?' · '+num(f.id,f.url):''}`,f)).join(''):'<div class="tf-empty">No active errors found that you can fix directly.</div>')+
+ sec('Performance',pf.length?pf.map(f=>card(`${esc(f.metric)}${shortId(f.id)?' · #'+esc(f.id):''}`,f,bench(f.metric,f.value))).join(''):'<div class="tf-empty">No significant performance issues found.</div>')+
+ sec('Vendor issues',vd.length?vd.map(vcard).join(''):'<div class="tf-empty">No third-party app errors detected.</div>');
+document.querySelectorAll('details').forEach(el=>el.addEventListener('toggle',()=>{const t=el.querySelector('.tf-toggle');if(t)t.textContent=el.open?'Hide details':'Show details';}));
+})();
+</script>
+</body>
+</html>

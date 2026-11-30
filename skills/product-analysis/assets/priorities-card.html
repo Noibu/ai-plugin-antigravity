@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+.pr{color:var(--foreground);display:flex;flex-direction:column;gap:10px;padding:2px 0}
+.box{border:1px solid var(--card-border);border-radius:10px;overflow:hidden}
+.hd{background:var(--card);padding:8px 16px;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lb{font-size:12px;font-weight:600;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.06em}
+.chip{font-size:12px;font-weight:500;padding:2px 8px;border-radius:4px;background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--muted-foreground);white-space:nowrap}
+.bd{padding:12px 16px 14px}
+.tt{font-size:15px;font-weight:600;margin:0 0 6px}
+.fd{font-size:13px;line-height:1.55;color:var(--muted-foreground);margin:0}
+.more{font-size:12px;color:var(--muted-foreground);margin:0}
+</style>
+</head>
+<body class="bg-transparent p-0 m-0">
+<script>
+// ===== DATA: replace only this block (see SKILL.md "Rendering the board") =====
+const DATA = {
+  // Up to 3, ranked by sessions affected (desc). sessions = the incremental sessions
+  // lost to the regression (or an error's affected sessions), as a number.
+  // label (optional): the header label; defaults to "Priority N".
+  priorities: [
+    { title: "Checkout completion fell in the Netherlands", finding: "NL completion dropped to 17.0% from 26.2% of checkout starts — −9.2 pp vs the prior 30 days.", sessions: 5 }
+  ],
+  more: 0,                // signals beyond the 3 shown
+  note: "",               // optional muted footnote under the cards (e.g. excluded bot traffic)
+  // When there are no priorities: the one-line reason (the "No priorities" card).
+  empty: ""
+};
+// ===== end DATA =====
+</script>
+<div class="pr" id="pr"></div>
+<script>
+(function () {
+const D = DATA, el = document.getElementById('pr');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const P = (D.priorities || []).slice(0, 3);
+if (!P.length) {
+  el.innerHTML = '<div class="box"><div class="hd"><span class="lb">No priorities</span></div><div class="bd"><p class="fd">' + esc(D.empty || 'No regressions vs the prior window and no active fixable errors. The Overview above shows the current state.') + '</p></div></div>';
+  return;
+}
+el.innerHTML = P.map((p, i) => '<div class="box"><div class="hd"><span class="lb">' + esc(p.label || ('Priority ' + (i + 1))) + '</span><span class="chip">~' + Number(p.sessions || 0).toLocaleString() + ' sessions affected</span></div>' +
+  '<div class="bd"><p class="tt">' + esc(p.title) + '</p><p class="fd">' + esc(p.finding) + '</p></div></div>').join('') +
+  (D.more ? '<p class="more">' + D.more + ' more signal' + (D.more > 1 ? 's' : '') + ' — ask to see them.</p>' : '') +
+  (D.note ? '<p class="more">' + esc(D.note) + '</p>' : '');
+})();
+</script>
+</body>
+</html>
