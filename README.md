@@ -13,7 +13,7 @@ You need **Node.js 18 or newer** (the Noibu connection runs through it). Check w
 Open a new conversation in Antigravity and paste:
 
 ```
-Install the Antigravity plugin from https://github.com/gl8-noibu/ai-plugin-antigravity: clone it into ~/.gemini/config/plugins/noibu (replace that folder if it exists), then tell me when it's done.
+Install the Antigravity plugin from https://github.com/Noibu/ai-plugin-antigravity: clone it into ~/.gemini/config/plugins/noibu (replace that folder if it exists), then tell me when it's done.
 ```
 
 ### Option 2: one command
@@ -21,13 +21,13 @@ Install the Antigravity plugin from https://github.com/gl8-noibu/ai-plugin-antig
 If you have the Antigravity CLI (`agy`):
 
 ```bash
-agy plugin install https://github.com/gl8-noibu/ai-plugin-antigravity
+agy plugin install https://github.com/Noibu/ai-plugin-antigravity
 ```
 
 Or with git only:
 
 ```bash
-git clone --depth 1 https://github.com/gl8-noibu/ai-plugin-antigravity ~/.gemini/config/plugins/noibu
+git clone --depth 1 https://github.com/Noibu/ai-plugin-antigravity ~/.gemini/config/plugins/noibu
 ```
 
 ### After installing
