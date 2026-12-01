@@ -23,7 +23,7 @@ Call `noibu_get_current_user` on the Noibu server (see the runtime file for how 
 **If the Noibu tools aren't in the session, or the call fails because they aren't signed in:** explain in one or two sentences what connecting unlocks: plain-English questions about their store's errors, checkout drop-off, page speed and conversion. Then give these steps exactly:
 
 > To sign in:
-> 1. Open **Customizations** (bottom left), then the **Noibu** plugin.
+> 1. Open **Customizations** (top left), then the **Noibu** plugin.
 > 2. If there's an **Accounts** tab with an **Authenticate** button, click it, sign in to Noibu in the browser, copy the code, paste it into **Enter authorization code**, and click **Submit**.
 > 3. Otherwise open the **MCP** tab. If it isn't showing a green dot and a tool count, click the **⋮** menu and choose **Restart**. A browser tab opens for Noibu sign-in. Sign in with the email you use for console.noibu.com.
 >

@@ -13,7 +13,7 @@ You need **Node.js 18 or newer** (the Noibu connection runs through it). Check w
 Open a new conversation in Antigravity and paste:
 
 ```
-Install the Antigravity plugin from https://github.com/Noibu/ai-plugin-antigravity: clone it into ~/.gemini/config/plugins/noibu (replace that folder if it exists), then tell me when it's done.
+Install the Antigravity plugin from https://github.com/Noibu/ai-plugin-antigravity: clone it into ~/.gemini/config/plugins/noibu (replace that folder if it exists). When it's done, tell me to start a new conversation and run /setup-noibu.
 ```
 
 ### Option 2: one command
@@ -30,16 +30,17 @@ Or with git only:
 git clone --depth 1 https://github.com/Noibu/ai-plugin-antigravity ~/.gemini/config/plugins/noibu
 ```
 
-### After installing
+### After installing: run `/setup-noibu` first
 
-1. Start a new conversation. **Noibu** appears under Customizations > Plugins.
-2. The first time a Noibu skill runs, your browser opens to sign in to Noibu. Sign in with the account you use at console.noibu.com.
-3. Try: `/store-pulse yourstore.com`
+1. Start a **new conversation** (a conversation only sees plugins that were installed when it started). **Noibu** appears under **Customizations** (top left) > Plugins.
+2. Type `/setup-noibu`. It walks you through signing in to Noibu with the account you use at console.noibu.com, picks your store, and checks that Noibu is receiving data from it.
+3. When it says you're connected, try: `/store-pulse yourstore.com`
 
 ## Skills
 
 | Skill | What it does |
 | --- | --- |
+| `/setup-noibu` | **Run this first.** Signs you in to Noibu, picks your store and checks data is flowing. |
 | `/store-pulse` | Your store's last 24 hours at a glance, with follow-ups. Can be scheduled. |
 | `/tech-diagnosis` | The errors and Core Web Vitals issues costing you shoppers, with the fix. |
 | `/checkout-analysis` | Where shoppers drop off in checkout and why. |
@@ -55,7 +56,7 @@ Run the same install command again (Option 1 replaces the folder; with git, run 
 
 ## Troubleshooting
 
-- **Noibu tools don't load:** open Customizations > Plugins > Noibu > MCP and restart the server (⋮ on its row). Check that `node --version` works in Terminal.
+- **Noibu tools don't load:** run `/setup-noibu` in a new conversation. If that doesn't connect, open **Customizations** (top left) > Plugins > Noibu > MCP and restart the server (⋮ on its row). Check that `node --version` works in Terminal.
 - **Sign-in window doesn't open:** restart the server as above; the sign-in starts again.
 - **Two Noibu plugins:** remove any older copy (for example a test plugin) from `~/.gemini/config/plugins/`. Antigravity keeps only one plugin per name.
 
