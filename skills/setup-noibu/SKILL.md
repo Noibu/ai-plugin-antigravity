@@ -25,7 +25,7 @@ Call `noibu_get_current_user` on the Noibu server (see the runtime file for how 
 > To sign in:
 > 1. Open **Customizations** (top left), then the **Noibu** plugin.
 > 2. If there's an **Accounts** tab with an **Authenticate** button, click it, sign in to Noibu in the browser, copy the code, paste it into **Enter authorization code**, and click **Submit**.
-> 3. Otherwise open the **MCP** tab. If it isn't showing a green dot and a tool count, click the **⋮** menu and choose **Restart**. A browser tab opens for Noibu sign-in. Sign in with the email you use for console.noibu.com.
+> 3. Otherwise open the **MCP** tab. If the **mcp** server isn't showing a green dot and "tools enabled", click the **⋮** menu and choose **Restart**. A browser tab opens for Noibu sign-in. Sign in with the email you use for console.noibu.com.
 >
 > Then reply **done** and I'll pick up from here.
 
@@ -85,7 +85,7 @@ If the open workspace looks like their storefront code (for example a Shopify th
 
 Give these checks in order, briefly:
 
-1. **Server status:** in **Customizations → Noibu → MCP**, read the error next to the server. **Fix with Agent** next to it can often repair the setup.
+1. **Server status:** in **Customizations** (top left) **→ Noibu → MCP** tab, the **mcp** server should show a green dot and "tools enabled". If it doesn't, read the error next to it. **Fix with Agent** next to it can often repair the setup.
 2. **Node.js:** if the error mentions `npx` or "command not found", Node.js isn't installed or Antigravity can't find it. Install the LTS version from nodejs.org, then use **⋮ → Restart** on the plugin.
 3. **Sign-in:** make sure you're signing in with the same email you use for console.noibu.com.
 

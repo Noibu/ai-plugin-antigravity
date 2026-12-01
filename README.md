@@ -36,6 +36,8 @@ git clone --depth 1 https://github.com/Noibu/ai-plugin-antigravity ~/.gemini/con
 2. Type `/setup-noibu`. It walks you through signing in to Noibu with the account you use at console.noibu.com, picks your store, and checks that Noibu is receiving data from it.
 3. When it says you're connected, try: `/store-pulse yourstore.com`
 
+**To check the connection yourself:** open **Customizations** (top left) > **Noibu** > **MCP** tab. The **mcp** server should show a green dot and a tool count, like "59 tools enabled".
+
 ## Skills
 
 | Skill | What it does |
@@ -56,7 +58,7 @@ Run the same install command again (Option 1 replaces the folder; with git, run 
 
 ## Troubleshooting
 
-- **Noibu tools don't load:** run `/setup-noibu` in a new conversation. If that doesn't connect, open **Customizations** (top left) > Plugins > Noibu > MCP and restart the server (⋮ on its row). Check that `node --version` works in Terminal.
+- **Noibu tools don't load:** run `/setup-noibu` in a new conversation. If that doesn't connect, open **Customizations** (top left) > **Noibu** > **MCP** tab. If the **mcp** server has no green dot or tool count, restart it from its ⋮ menu. Check that `node --version` works in Terminal.
 - **Sign-in window doesn't open:** restart the server as above; the sign-in starts again.
 - **Two Noibu plugins:** remove any older copy (for example a test plugin) from `~/.gemini/config/plugins/`. Antigravity keeps only one plugin per name.
 
