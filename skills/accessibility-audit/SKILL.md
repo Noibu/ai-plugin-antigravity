@@ -12,7 +12,7 @@ Someone asks for an audit right now; it produces an HTML report, then offers to 
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "accessibility-audit"`, `skillVersion: "antigravity:1.0.0-beta.2"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "accessibility-audit"`, `skillVersion: "antigravity:1.0.0-beta.3"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Setup
 
@@ -63,12 +63,12 @@ Repo and ticket tools are only needed if the operator opts into automated PRs/ti
          limit: 15
        }
      },
-     skill: "accessibility-audit", skillStep: "top-pages", skillVersion: "antigravity:1.0.0-beta.2"
+     skill: "accessibility-audit", skillStep: "top-pages", skillVersion: "antigravity:1.0.0-beta.3"
    })
    ```
    `url` comes back as a path; prefix it with `https://<domain>`. Skip pages that only render with a cart or a login (checkout, account, order pages), since loading them cold redirects and you'd scan a different page. Keep the first 10 that remain.
 3. **Run the audits one page at a time.** Noibu runs one audit per domain at a time: a start call made while another audit is running gets that audit back instead of a new one (same run id, the other page's `url`), so starting all 10 together scans only the first page. For each page, in order, one response with two calls:
-   - `noibu_start_ada_audit` with `{"domainNumId": <numId>, "companyId": <companyId>, "url": "<absolute page URL>", "skill": "accessibility-audit", "skillStep": "scan", "skillVersion": "antigravity:1.0.0-beta.2"}` (always pass `companyId`: the auto-fill fails);
+   - `noibu_start_ada_audit` with `{"domainNumId": <numId>, "companyId": <companyId>, "url": "<absolute page URL>", "skill": "accessibility-audit", "skillStep": "scan", "skillVersion": "antigravity:1.0.0-beta.3"}` (always pass `companyId`: the auto-fill fails);
    - the terminal tool with `sleep 20`, `WaitMsBeforeAsync: 25000` (so the command finishes inside the call and no "waiting" message is needed).
 
    Check each start's result: a new run id with this page's `url` means it started. A run with **another page's url** means the previous audit is still running: run `sleep 10` the same way and start this page again (at most twice, then skip the page and say so in the report). Keep every run id (it makes the page's console link, `https://console.noibu.com/<domain UUID>/ada-audit/runs?ids=<run id>`) and the first `startedAt`. Write no text while doing this: the calls are the progress. A refused call (no write access) → use the Playwright fallback from Setup if the session has it, otherwise say in one sentence that running audits needs write access to the domain in Noibu, and stop.

@@ -1,7 +1,7 @@
 {
   "name": "noibu",
   "displayName": "Noibu",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Ask about your store's conversion, checkout friction, errors, Core Web Vitals, accessibility and A/B test ideas using Noibu data.",
   "logo": "assets/noibu-logo-square.svg",
   "suggestedPrompts": [

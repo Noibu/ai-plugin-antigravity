@@ -8,7 +8,7 @@ description: An instant, at-a-glance read on your store's health — run on dema
 
 A stateless health check. Every run resolves the domain, pulls fresh Core KPIs + Purchase Funnel data (plus any optional blocks requested), and shows them as a Store Pulse card in the Antigravity app, or as a Markdown report elsewhere. Nothing persists between runs. Re-run any time for a fresh read.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "store-pulse"`, `skillVersion: "antigravity:1.0.0-beta.2"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "store-pulse"`, `skillVersion: "antigravity:1.0.0-beta.3"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Flow
 
