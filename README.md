@@ -54,7 +54,11 @@ git clone --depth 1 https://github.com/Noibu/ai-plugin-antigravity ~/.gemini/con
 
 ## Update
 
-Run the same install command again (Option 1 replaces the folder; with git, run `git -C ~/.gemini/config/plugins/noibu pull`). Start a new conversation afterwards.
+The plugin updates itself. About once an hour, while you use Antigravity, it checks this repo for a new version and installs it in the background. Start a new conversation to use the new version.
+
+- **Update now:** run the install command again (with git: `git -C ~/.gemini/config/plugins/noibu pull`), then start a new conversation.
+- **Turn off automatic updates:** `mkdir -p ~/.gemini/noibu-plugin-update && touch ~/.gemini/noibu-plugin-update/disabled`
+- **See what it did:** `~/.gemini/noibu-plugin-update/update.log`
 
 ## Troubleshooting
 
@@ -64,7 +68,7 @@ Run the same install command again (Option 1 replaces the folder; with git, run 
 
 ## Versions
 
-Every update to this repo gets a new version number automatically, and [CHANGELOG.md](CHANGELOG.md) lists what changed. To get the latest, see **Update** above.
+Every update to this repo gets a new version number automatically, and [CHANGELOG.md](CHANGELOG.md) lists what changed. Installed copies pick it up on their own (see **Update** above).
 
 ## License
 
