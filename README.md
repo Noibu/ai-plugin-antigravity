@@ -62,6 +62,10 @@ Run the same install command again (Option 1 replaces the folder; with git, run 
 - **Sign-in window doesn't open:** restart the server as above; the sign-in starts again.
 - **Two Noibu plugins:** remove any older copy (for example a test plugin) from `~/.gemini/config/plugins/`. Antigravity keeps only one plugin per name.
 
+## Versions
+
+Every update to this repo gets a new version number automatically, and [CHANGELOG.md](CHANGELOG.md) lists what changed. To get the latest, see **Update** above.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
