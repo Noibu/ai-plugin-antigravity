@@ -189,7 +189,7 @@ Noibu skill drives the call, populate them:
 
 - `skill`: the name the topical skill states (e.g. `"checkout-analysis"`). If no
   topical skill is running, use `"querying-noibu-data"`.
-- `skillVersion`: the version the topical skill states (e.g. `"antigravity:1.0.0-beta.1"`).
+- `skillVersion`: the version the topical skill states (e.g. `"antigravity:1.0.0-beta.2"`).
   Never guess one.
 - `skillStep`: a short label for the step this call serves (e.g. `"funnel"`,
   `"Q3"`, `"follow-up"`).

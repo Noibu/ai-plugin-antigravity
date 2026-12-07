@@ -12,7 +12,7 @@ Read `../querying-noibu-data/references/antigravity-runtime.md` for what this ho
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "setup-noibu"`, `skillVersion: "antigravity:1.0.0-beta.1"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "setup-noibu"`, `skillVersion: "antigravity:1.0.0-beta.2"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## 1. Check the sign-in
 

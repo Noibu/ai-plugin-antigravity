@@ -25,7 +25,7 @@ lives in `references/interview-questions.md`.
 
 ---
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "build-business-context"`, `skillVersion: "antigravity:1.0.0-beta.1"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "build-business-context"`, `skillVersion: "antigravity:1.0.0-beta.2"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## How this works, end to end
 

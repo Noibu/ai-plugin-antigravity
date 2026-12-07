@@ -2,7 +2,7 @@
 
 Ask Antigravity about your store using your Noibu data: what's broken and how to fix it, where shoppers drop off in checkout, which products and segments underperform, accessibility issues, and A/B test ideas. Answers come back as cards and reports in the conversation, with clickable follow-up questions.
 
-**Status:** beta (1.0.0-beta.1), tested in the Antigravity app on macOS.
+**Status:** beta (1.0.0-beta.2), tested in the Antigravity app on macOS.
 
 ## Install
 
