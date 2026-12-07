@@ -14,7 +14,7 @@ CID=$(printf '%s' "$IN" | sed -n 's/.*"conversationId"[[:space:]]*:[[:space:]]*"
 [ -n "$CID" ] || none
 
 PLUGIN_NAME=$(basename "${PLUGIN_ROOT:-$(pwd)}")
-SKILLS='tech-diagnosis|store-pulse|checkout-analysis|product-analysis|segment-analysis|ab-test-opportunity-finder|accessibility-audit|build-business-context|setup-noibu'
+SKILLS='tech-diagnosis|store-pulse|checkout-analysis|product-analysis|segment-analysis|ab-testing|accessibility-audit|build-business-context|setup-noibu'
 
 START=0
 TURN=""

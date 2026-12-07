@@ -49,7 +49,7 @@ git clone --depth 1 https://github.com/Noibu/ai-plugin-antigravity ~/.gemini/con
 | `/product-analysis` | Products, collections and types that underperform. |
 | `/segment-analysis` | Channels, devices and countries that convert best and worst. |
 | `/accessibility-audit` | A WCAG 2.1 AA audit of your top pages, run by Noibu. |
-| `/ab-test-opportunity-finder` | A/B test ideas from your data, checked on your live site, with previews. |
+| `/ab-testing` | A/B test ideas from your data, checked on your live site, with previews. |
 | `/build-business-context` | A context file about your business that makes every answer sharper. |
 
 ## Update

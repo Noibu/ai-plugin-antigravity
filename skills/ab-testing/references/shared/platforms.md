@@ -3,9 +3,9 @@
 # Storefront platforms: where surfaces live, how a flag script loads, how to prove code is live
 
 Home: this file lives in the opportunity finder
-(`ab-test-opportunity-finder/references/shared/platforms.md`), which owns
+(`ab-testing/references/shared/platforms.md`), which owns
 it; other A/B skills cite it by that path (inside a plugin,
-`../ab-test-opportunity-finder/references/shared/platforms.md`). It
+`../ab-testing/references/shared/platforms.md`). It
 complements the platform files `tech-diagnosis` and `accessibility-audit`
 keep (those classify errors and locate accessibility fixes; this one
 locates test surfaces and deployment proof). Identify the platform from

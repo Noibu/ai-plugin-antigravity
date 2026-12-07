@@ -25,10 +25,10 @@ twice: if a field is wrong here, fix `page.json` or `walkthrough.json` and
 rebuild.
 
 Home: this schema lives in the opportunity finder
-(`ab-test-opportunity-finder/references/handoffs/candidates.md`), which
+(`ab-testing/references/handoffs/candidates.md`), which
 owns it because it writes the file. A skill that consumes
 `candidates.json` cites the schema by that path (inside a plugin,
-`../ab-test-opportunity-finder/references/handoffs/candidates.md`). The
+`../ab-testing/references/handoffs/candidates.md`). The
 finder itself never reads this file during a run.
 
 ## Shape

@@ -1,10 +1,10 @@
 ---
-name: ab-test-opportunity-finder
+name: ab-testing
 description: "Find evidence-backed A/B test opportunities for a Noibu-monitored ecommerce domain, aimed at the goal the user picks (add to cart rate, checkout starts, checkout completes, product or collection page views, a specific page, or all goals). Checks the domain has the traffic and instrumentation the goal needs, then ranks tests from 30 days of Noibu analytics. Checks each test's pages on the live site with Antigravity's built-in browser (desktop view) drops tests whose change already exists, and shows each test as today's page next to a mockup of the proposed change. Delivers one Markdown report of ranked tests with the data behind each, weekly traffic, the setup as Noibu will receive it, and dev notes, plus a candidates.json handoff, then offers to create chosen tests as Noibu drafts. Writes no variation code. Use for A/B test ideas, CRO or experiment ideas, \"what should we test\", or planning a test on a Noibu domain. Requires the Noibu MCP connector."
 ---
 <!-- overlay: antigravity — derived from the VS Code overlay (HTML report with today/proposed previews from a live-site check in Antigravity's browser, conversational drafts); adds an optional read of the open workspace to confirm page-structure claims, and an on-request offer to write flag-gated variation code there after drafts exist -->
 
-# A/B Test Opportunity Finder (Noibu)
+# A/B Testing (Noibu)
 
 Produce a short list of A/B test recommendations for an ecommerce store,
 aimed at the goal the merchant cares about, that the merchant can read and
@@ -45,7 +45,7 @@ What the run changes: nothing on the store and nothing in Noibu, until the
 user asks for a draft. Then it creates exactly the drafts they named. It
 never starts, updates or deletes a test.
 
-**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-test-opportunity-finder"`, `skillVersion: "antigravity:1.0.0-beta.1"`, and a short `skillStep` (see the `querying-noibu-data` skill).
+**Call metadata:** on every `noibu_*` call this skill drives, pass `skill: "ab-testing"`, `skillVersion: "antigravity:1.0.0-beta.1"`, and a short `skillStep` (see the `querying-noibu-data` skill).
 
 ## Speed and quiet-mode rules (these govern the whole run)
 

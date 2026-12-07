@@ -80,7 +80,7 @@ function main(input) {
   const asked = responses.some(([, d]) => tools(d).includes("ask_question"));
   const first = (steps[0] && steps[0].content) || "";
   const reportAt = (responses.find(([, d]) => (d.content || "").includes("file:///")) || [-1])[0];
-  const fileReport = /ab-test-opportunity-finder|accessibility-audit/.test(first) &&
+  const fileReport = /ab-testing|accessibility-audit/.test(first) &&
     ftxt.includes("file:///") && answerAt < reportAt;
   const offered = responses.some(([i, d]) => i >= reportAt && tools(d).includes("ask_question"));
   const needOffer = !replies && ((answerAt < 0 && !asked && embeds(ftxt).length > 0) || (fileReport && !offered));
@@ -107,7 +107,7 @@ function main(input) {
       (missing.length ? " Make that call in the same response as the lines below." : " Write no other text."));
   }
   if (needOffer) {
-    parts.push("You showed the report but did not offer the follow-up the skill defines (a question typed as text gives the user nothing to click). Call the ask_question tool now with the follow-up options of the skill (for store-pulse: the three prefetched threads and Not right now; for ab-test-opportunity-finder: which tests to create as Noibu drafts; for accessibility-audit: Draft pull requests, Create tickets, Not now). Write no other text.");
+    parts.push("You showed the report but did not offer the follow-up the skill defines (a question typed as text gives the user nothing to click). Call the ask_question tool now with the follow-up options of the skill (for store-pulse: the three prefetched threads and Not right now; for ab-testing: which tests to create as Noibu drafts; for accessibility-audit: Draft pull requests, Create tickets, Not now). Write no other text.");
   }
   if (missing.length) {
     const embedLines = missing.map((s) => '<agent-embed src="' + s + '"></agent-embed>').join(" ");
