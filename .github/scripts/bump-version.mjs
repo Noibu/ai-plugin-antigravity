@@ -3,8 +3,9 @@
 //
 //   node .github/scripts/bump-version.mjs [--since <sha>] [--dry-run]
 //
-// Run by .github/workflows/version.yml on every push to main. The bump size
-// comes from the commit messages since <sha> (or since the last v* tag):
+// Run by .github/workflows/version.yml on every push to main. It looks at the
+// commits since the last version change in plugin.json (or since <sha>), and
+// the bump size comes from tags in those commits' first lines:
 //   [major]    2.0.0      [minor]    1.1.0      [release]  1.0.0-beta.4 -> 1.0.0
 //   default    1.0.0-beta.4 -> 1.0.0-beta.5, or 1.0.0 -> 1.0.1
 // plugin.json is the source of truth. Every other file that contains the old
@@ -19,18 +20,30 @@ const sinceIdx = args.indexOf("--since");
 let since = sinceIdx >= 0 ? args[sinceIdx + 1] : "";
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
+const out = (s) => process.env.GITHUB_OUTPUT && !dry && writeFileSync(process.env.GITHUB_OUTPUT, s, { flag: "a" });
 const valid = (sha) => {
   if (!sha || /^0+$/.test(sha)) return false;
   try { git("cat-file", "-e", `${sha}^{commit}`); return true; } catch { return false; }
 };
-if (!valid(since)) {
-  try { since = git("describe", "--tags", "--abbrev=0", "--match", "v*"); } catch { since = ""; }
+// Default start: the last commit that changed the "version" line in plugin.json
+// (the previous release commit, or the first commit for the first release).
+if (!valid(since)) since = git("log", "-1", "--format=%H", "-G", '"version"', "--", "plugin.json");
+
+const headSubject = git("log", "-1", "--format=%s");
+if (/\[skip version\]/i.test(headSubject)) {
+  console.log("Skipped: [skip version] in the latest commit's first line.");
+  out("version=\n");
+  process.exit(0);
 }
-const range = since ? [`${since}..HEAD`] : ["-20", "HEAD"];
-const subjects = git("log", "--no-merges", "--format=%s", ...range)
+const subjects = git("log", "--no-merges", "--format=%s", `${since}..HEAD`)
   .split("\n").map((s) => s.trim())
   .filter((s) => s && !/^Release v\d/.test(s));
-const bodies = git("log", "--no-merges", "--format=%B", ...range);
+if (!subjects.length) {
+  console.log("Nothing new since the last version change.");
+  out("version=\n");
+  process.exit(0);
+}
+const bodies = subjects.join("\n"); // tags count only in first lines
 
 const pj = JSON.parse(readFileSync("plugin.json", "utf8"));
 const old = pj.version;
@@ -57,11 +70,12 @@ for (const f of files) {
 }
 
 const date = new Date().toISOString().slice(0, 10);
-const entry = `## ${next} (${date})\n\n${(subjects.length ? subjects : ["Maintenance"]).map((s) => `- ${s}`).join("\n")}\n`;
+const clean = (s) => s.replace(/\s*\[(major|minor|release)\]\s*/gi, " ").trim();
+const entry = `## ${next} (${date})\n\n${subjects.map((s) => `- ${clean(s)}`).join("\n")}\n`;
 const head = "# Changelog\n\nEvery push to main gets a new version automatically.\n";
 if (!dry) {
   const prev = existsSync("CHANGELOG.md") ? readFileSync("CHANGELOG.md", "utf8").replace(head, "").trimStart() : "";
   writeFileSync("CHANGELOG.md", `${head}\n${entry}${prev ? "\n" + prev : ""}`);
 }
 console.log(JSON.stringify({ from: old, to: next, files: changed, entry }, null, 2));
-if (process.env.GITHUB_OUTPUT && !dry) writeFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`, { flag: "a" });
+out(`version=${next}\n`);

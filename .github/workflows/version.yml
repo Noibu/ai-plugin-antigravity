@@ -2,12 +2,14 @@ name: Version
 
 # Every push to main bumps the plugin version (see .github/scripts/bump-version.mjs),
 # updates CHANGELOG.md, commits as github-actions[bot] and tags v<version>.
-# Put [skip version] in a commit message to skip a bump; [minor], [major] or
-# [release] pick a bigger one.
+# Tags go in a commit's first line: [skip version] (latest commit) skips the
+# bump; [minor], [major] or [release] pick a bigger one. Run it by hand from
+# the Actions tab with "Run workflow".
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,8 +22,7 @@ jobs:
   bump:
     if: >-
       github.repository == 'Noibu/ai-plugin-antigravity' &&
-      github.actor != 'github-actions[bot]' &&
-      !contains(github.event.head_commit.message, '[skip version]')
+      github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +32,9 @@ jobs:
         with:
           node-version: 20
       - id: bump
-        run: node .github/scripts/bump-version.mjs --since "${{ github.event.before }}"
+        run: node .github/scripts/bump-version.mjs
       - name: Commit, tag and push
+        if: steps.bump.outputs.version != ''
         env:
           VERSION: ${{ steps.bump.outputs.version }}
         run: |
